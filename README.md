@@ -1,6 +1,3 @@
-# 📘 Master Guide: Self‑Hosted Database Platform on AWS
-# Save this somewhere safe! 📝
-# This guide covers everything from creating the virtual server to making it live.
 
 # ☁️ Phase 1: Create the Server (AWS Console)
 # 1. Log in to AWS Console -> EC2 -> Launch Instance
