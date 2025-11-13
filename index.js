@@ -2,6 +2,8 @@ const express = require('express');
 const { Client } = require('pg');
 const cors = require('cors');
 const crypto = require('crypto');
+const fs = require('fs');
+const axios = require('axios');
 
 const app = express();
 app.use(express.json());
@@ -9,15 +11,13 @@ app.use(cors());
 
 const PORT = process.env.PORT || 3000;
 
-// --- 💡 FIX 1: ENCODE CREDENTIALS 💡 ---
-// This prevents the code from crashing on special characters like '#' or '@' in your password.
+// --- CREDENTIALS ---
 const DB_USER = encodeURIComponent(process.env.POSTGRES_USER || 'root_admin');
 const DB_PASS = encodeURIComponent(process.env.POSTGRES_PASSWORD || 'root_password');
 
 const MASTER_DB_URL = `postgres://${DB_USER}:${DB_PASS}@localhost:5432/postgres`;
 const SERVICE_SECRET = process.env.SERVICE_SECRET;
 
-// --- 💡 FIX 2: USE AWS IP DIRECTLY (NO NGROK) 💡 ---
 const PUBLIC_HOST = process.env.PUBLIC_HOST || 'localhost';
 const PUBLIC_DB_PORT = process.env.PUBLIC_DB_PORT || 5432;
 
@@ -32,7 +32,6 @@ const getClient = () => new Client({ connectionString: MASTER_DB_URL });
 app.post('/create', auth, async (req, res) => {
     const { dbName } = req.body;
     
-    // Validation: Allow lowercase letters, numbers, and underscores only
     if (!dbName || !/^[a-z0-9_]+$/.test(dbName)) {
         return res.status(400).json({ error: 'Invalid database name. Use lowercase letters, numbers, and underscores.' });
     }
@@ -44,17 +43,13 @@ app.post('/create', auth, async (req, res) => {
     try {
         await client.connect();
         
-        // 1. Check if DB exists
         const check = await client.query(`SELECT 1 FROM pg_database WHERE datname = '${dbName}'`);
         if (check.rowCount > 0) return res.status(409).json({ error: 'Database exists' });
 
-        // 2. Create User and Database
         await client.query(`CREATE USER "${dbUser}" WITH PASSWORD '${dbPass}'`);
         await client.query(`CREATE DATABASE "${dbName}" OWNER "${dbUser}"`);
         await client.query(`GRANT ALL PRIVILEGES ON DATABASE "${dbName}" TO "${dbUser}"`);
 
-        // 3. Generate Connection String (Using AWS IP + SSL)
-        // We use 'sslmode=require' because we enabled SSL in start.sh
         const connString = `postgres://${dbUser}:${dbPass}@${PUBLIC_HOST}:${PUBLIC_DB_PORT}/${dbName}?sslmode=require`;
 
         res.json({
@@ -82,10 +77,7 @@ app.post('/delete', auth, async (req, res) => {
     try {
         await client.connect();
         
-        // 1. Kill active connections so we can drop the DB
         await client.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${dbName}'`);
-        
-        // 2. Drop DB and User
         await client.query(`DROP DATABASE IF EXISTS "${dbName}"`);
         await client.query(`DROP USER IF EXISTS "${dbUser}"`);
 
@@ -97,6 +89,32 @@ app.post('/delete', auth, async (req, res) => {
         await client.end();
     }
 });
+
+// --- 💡 NEW: LIST DATABASES ROUTE 💡 ---
+app.get('/list', auth, async (req, res) => {
+    const client = getClient();
+    try {
+        await client.connect();
+        
+        // Query to list user databases and their sizes
+        // We exclude system databases like 'postgres', 'rdsadmin', etc.
+        const result = await client.query(`
+            SELECT datname as name, pg_size_pretty(pg_database_size(datname)) as size 
+            FROM pg_database 
+            WHERE datistemplate = false 
+            AND datname != 'postgres'
+            AND datname != 'rdsadmin';
+        `);
+        
+        res.json({ success: true, databases: result.rows });
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: e.message });
+    } finally {
+        await client.end();
+    }
+});
+// --- END OF NEW ROUTE ---
 
 app.listen(PORT, () => {
     console.log(`Manager API ready on port ${PORT}`);
