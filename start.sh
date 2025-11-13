@@ -14,34 +14,49 @@ if [ ! -s "/var/lib/postgresql/data/PG_VERSION" ]; then
     echo "listen_addresses='*'" >> /var/lib/postgresql/data/postgresql.conf
 fi
 
-# 3. Start Postgres
+# 3. Start Postgres (Background)
 echo "Starting PostgreSQL..."
 su - postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /var/lib/postgresql/data -l /var/lib/postgresql/log.txt start"
-sleep 5 # Wait for boot
 
-# 4. Set Root Password
+# --- 💡 CRITICAL WAIT LOOP 💡 ---
+echo "Waiting for PostgreSQL to accept connections..."
+# Loop until pg_isready returns success (exit code 0)
+until su - postgres -c "pg_isready -h localhost"; do
+  echo "Database not ready yet... waiting 2s..."
+  sleep 2
+done
+echo "Database is READY!"
+# --------------------------------
+
+# 4. Create/Update Root User
+echo "Setting up Superuser '$POSTGRES_USER'..."
+# Creates the user if it doesn't exist, then ensures the password is correct
+su - postgres -c "psql -c \"DO \\\$do\\\$ BEGIN IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = '$POSTGRES_USER') THEN CREATE ROLE $POSTGRES_USER WITH LOGIN SUPERUSER PASSWORD '$POSTGRES_PASSWORD'; END IF; END \\\$do\\\$;\""
 su - postgres -c "psql -c \"ALTER USER $POSTGRES_USER WITH PASSWORD '$POSTGRES_PASSWORD';\""
 
-# 5. Start Ngrok Tunnel (Exposes Port 5432)
-# YOU MUST SET 'NGROK_AUTHTOKEN' in Render Env Vars!
-if [ -z "$NGROK_AUTHTOKEN" ]; then
-    echo "ERROR: NGROK_AUTHTOKEN is missing. External DB access will fail."
-else
-    echo "Starting Ngrok Tunnel..."
-    ngrok config add-authtoken $NGROK_AUTHTOKEN
-    # Start tunnel in background and log to file
-    ngrok tcp 5432 --log=stdout > ngrok.log &
-    sleep 5
-    
-    # Extract the public URL (e.g., 0.tcp.ngrok.io:12345)
-    # We fetch it from local Ngrok API
-    export PUBLIC_DB_URL=$(curl -s localhost:4040/api/tunnels | grep -o "tcp://[a-zA-Z0-9.-]*:[0-9]*" | sed 's/tcp:\/\///')
-    
-    echo "--- EXTERNAL DB ACCESS ---"
-    echo "Your DB is available at: $PUBLIC_DB_URL"
-    echo "--------------------------"
-fi
+# 5. Generate SSL (Required for external bot connections)
+echo "Generating SSL..."
+openssl req -new -x509 -days 365 -nodes -text -out /var/lib/postgresql/data/server.crt \
+  -keyout /var/lib/postgresql/data/server.key -subj "/CN=ultar-db-platform" 2>/dev/null
+chmod 600 /var/lib/postgresql/data/server.key
+chown postgres:postgres /var/lib/postgresql/data/server.key
+chown postgres:postgres /var/lib/postgresql/data/server.crt
 
-# 6. Start API
-echo "Starting Manager API..."
+# 6. Restart Postgres to apply SSL
+echo "Restarting Postgres with SSL..."
+su - postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /var/lib/postgresql/data stop"
+sleep 2
+
+# Final Start command (Running in background with '&')
+docker-entrypoint.sh postgres \
+  -c ssl=on \
+  -c ssl_cert_file=/var/lib/postgresql/data/server.crt \
+  -c ssl_key_file=/var/lib/postgresql/data/server.key \
+  -c listen_addresses='*' &
+
+echo "Waiting for PostgreSQL to reload with SSL..."
+sleep 5
+
+# 7. Start the API
+echo "Starting Ultar DB Manager API..."
 node index.js
