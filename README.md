@@ -27,7 +27,8 @@ sudo apt install docker.io -y
 sudo apt install docker-compose -y
 
 # Clone the repository
-git clone https://github.com/ultar1/Database-.git
+git clone https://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@github.com/ultar1/Database-.git
+
 
 # Rename and enter the project directory
 mv Database- ultar-db
