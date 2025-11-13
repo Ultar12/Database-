@@ -17,35 +17,18 @@
 # - Create Host: Hosts -> (+) -> Hostname: AWS Public IP -> Username: ubuntu -> Key: AWS Key -> Save & Connect
 
 # 🐳 Phase 3: Install Software (Inside Termius)
-# Update system
-sudo apt update && sudo apt upgrade -y
 
-# Install Docker
-sudo apt install docker.io -y
+```bash
+# # 1. Clean up old runs
+rm -rf ultar-db Database- && \
 
-# Install Docker Compose
-sudo apt install docker-compose -y
+# 2. Clone
+git clone https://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@github.com/ultar1/Database-.git && \
 
-# Clone the repository
-git clone https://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@github.com/ultar1/Database-.git
+# 3. Rename and Enter
+mv Database- ultar-db && \
+cd ultar-db && \
 
-
-# Rename and enter the project directory
-mv Database- ultar-db
-cd ultar-db
-
-# Build and start the platform using Docker
+# 4. Launch
 sudo docker-compose up -d --build
-
-# ⚙️ Process Management
-# Check Status
-sudo docker-compose ps
-
-# View Logs
-sudo docker logs ultar_db_platform
-
-# Restart Platform
-sudo docker-compose restart
-
-# Stop Platform
-sudo docker-compose down
+```
