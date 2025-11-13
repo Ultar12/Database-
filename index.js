@@ -50,7 +50,7 @@ app.post('/create', auth, async (req, res) => {
         await client.query(`CREATE DATABASE "${dbName}" OWNER "${dbUser}"`);
         await client.query(`GRANT ALL PRIVILEGES ON DATABASE "${dbName}" TO "${dbUser}"`);
 
-        const connString = `postgres://${dbUser}:${dbPass}@${PUBLIC_HOST}:${PUBLIC_DB_PORT}/${dbName}?sslmode=true`;
+        const connString = `postgres://${dbUser}:${dbPass}@${PUBLIC_HOST}:${PUBLIC_DB_PORT}/${dbName}?sslmode=no-verify`;
 
         res.json({
             success: true,
