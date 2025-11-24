@@ -32,3 +32,10 @@ cd ultar-db && \
 # 4. Launch
 sudo docker-compose up -d --build
 ```
+
+For Database backup 
+
+```bash
+# This command uses Docker to run pg_dumpall inside the container
+sudo docker exec -t ultar_db_platform pg_dumpall -c -U root_admin > backup.sql
+```
