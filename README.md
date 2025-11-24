@@ -16,26 +16,24 @@
 # - Import Key: Termius -> Keychain -> (+) -> Name: AWS Key -> Paste .pem content -> Save
 # - Create Host: Hosts -> (+) -> Hostname: AWS Public IP -> Username: ubuntu -> Key: AWS Key -> Save & Connect
 
-# 🐳 Phase 3: Install Software (Inside Termius)
+# 🐳 Phase 3:  (Inside Termius)
 
-```bash
-# # 1. Clean up old runs
-rm -rf ultar-db Database- && \
-
-# 2. Clone
-git clone https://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@github.com/ultar1/Database-.git && \
-
-# 3. Rename and Enter
-mv Database- ultar-db && \
-cd ultar-db && \
-
-# 4. Launch
-sudo docker-compose up -d --build
-```
 
 For Database backup 
 
 ```bash
 # This command uses Docker to run pg_dumpall inside the container
 sudo docker exec -t ultar_db_platform pg_dumpall -c -U root_admin > backup.sql
+```
+Install Software
+
+```bash
+sudo apt update && sudo apt install docker.io -y
+sudo curl -L "https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+
+# Clone Repo (Use your GitHub Token)
+git clone https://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@github.com/ultar1/Database-.git
+mv Database- ultar-db
+cd ultar-db
 ```
