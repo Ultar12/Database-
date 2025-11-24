@@ -25,6 +25,7 @@ For Database backup
 # This command uses Docker to run pg_dumpall inside the container
 sudo docker exec -t ultar_db_platform pg_dumpall -c -U root_admin > backup.sql
 ```
+
 Install Software
 
 ```bash
@@ -36,4 +37,18 @@ sudo chmod +x /usr/local/bin/docker-compose
 git clone https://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@github.com/ultar1/Database-.git
 mv Database- ultar-db
 cd ultar-db
+```
+
+Start Empty Server
+```bash
+sudo docker-compose up -d --build
+```
+
+#Restore Data
+Upload Backup: Use Termius SFTP to upload your downloaded backup.sql file to the /home/ubuntu/ultar-db folder on the new server.
+
+Restore Command:
+```bash
+# This restores ALL 100+ databases and data from the backup file
+cat backup.sql | sudo docker exec -i ultar_db_platform psql -U root_admin -d postgres
 ```
