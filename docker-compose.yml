@@ -13,5 +13,7 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
 
+      command: postgres -c shared_buffers=128MB -c max_connections=200 -c effective_cache_size=384MB -c work_mem=16MB -c maintenance_work_mem=64MB
+
 volumes:
   pg_data:
