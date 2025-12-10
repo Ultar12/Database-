@@ -9,15 +9,30 @@ if [ ! -s "/var/lib/postgresql/data/PG_VERSION" ]; then
     echo "Initializing Database..."
     su - postgres -c "/usr/lib/postgresql/16/bin/initdb -D /var/lib/postgresql/data"
     
-    # Allow all IPs
+    # Allow all IPs (This is a one-time change to pg_hba.conf)
     echo "host all all 0.0.0.0/0 md5" >> /var/lib/postgresql/data/pg_hba.conf
-    su - postgres -c "sed -i 's/^#*max_connections = .*$/max_connections = 500/' /var/lib/postgresql/data/postgresql.conf"
-if ! su - postgres -c "grep -q '^max_connections = 500' /var/lib/postgresql/data/postgresql.conf"; then
-    su - postgres -c "echo 'max_connections = 500' >> /var/lib/postgresql/data/postgresql.conf"
+    
+    # NOTE: No configuration changes here anymore! They are now outside the 'fi'.
+fi
+# END of Initialization block
+
+# ----------------- Robust PostgreSQL Configuration (Runs EVERY Start) -----------------
+
+# Set max_connections = 500
+# Tries to replace the existing line (commented or not), then appends if not found.
+su - postgres -c "sed -i \"s/^#*max_connections = .*$/max_connections = 500/\" /var/lib/postgresql/data/postgresql.conf"
+if ! su - postgres -c "grep -q \"^max_connections = 500\" /var/lib/postgresql/data/postgresql.conf"; then
+    su - postgres -c "echo \"max_connections = 500\" >> /var/lib/postgresql/data/postgresql.conf"
 fi
 
-    echo "listen_addresses='*'" >> /var/lib/postgresql/data/postgresql.conf
+# Set listen_addresses = '*'
+# Tries to replace the existing line, then appends if not found.
+su - postgres -c "sed -i \"s/^#*listen_addresses = .*$/listen_addresses = '*'/' /var/lib/postgresql/data/postgresql.conf"
+if ! su - postgres -c "grep -q \"^listen_addresses = '*'\" /var/lib/postgresql/data/postgresql.conf"; then
+    su - postgres -c "echo \"listen_addresses = '*'\" >> /var/lib/postgresql/data/postgresql.conf"
 fi
+
+# --------------------------------------------------------------------------------------
 
 # 3. Start Postgres (Background)
 echo "Starting PostgreSQL..."
