@@ -11,7 +11,11 @@ if [ ! -s "/var/lib/postgresql/data/PG_VERSION" ]; then
     
     # Allow all IPs
     echo "host all all 0.0.0.0/0 md5" >> /var/lib/postgresql/data/pg_hba.conf
-    echo "max_connections=500" >> /var/lib/postgresql/data/postgresql.conf
+    su - postgres -c "sed -i 's/^#*max_connections = .*$/max_connections = 500/' /var/lib/postgresql/data/postgresql.conf"
+if ! su - postgres -c "grep -q '^max_connections = 500' /var/lib/postgresql/data/postgresql.conf"; then
+    su - postgres -c "echo 'max_connections = 500' >> /var/lib/postgresql/data/postgresql.conf"
+fi
+
     echo "listen_addresses='*'" >> /var/lib/postgresql/data/postgresql.conf
 fi
 
