@@ -1,46 +1,17 @@
 version: '3.8'
 
 services:
-  # 1. Dedicated Service for the PostgreSQL Database
-  db:
-    image: postgres:15-alpine # Use an official PostgreSQL image
-    container_name: ultar_db_instance
-    restart: always
-    ports:
-      # Map host port 5432 to container port 5432 (optional, but good for external access)
-      - "5432:5432" 
-    env_file:
-      - .env # Ensure this .env file contains POSTGRES_USER, POSTGRES_PASSWORD, etc.
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    
-    # Correctly indented command for custom PostgreSQL configuration
-    command: 
-      - "postgres"
-      - "-c"
-      - "shared_buffers=128MB"
-      - "-c"
-      - "max_connections=500"
-      - "-c"
-      - "effective_cache_size=384MB"
-      - "-c"
-      - "work_mem=16MB"
-      - "-c"
-      - "maintenance_work_mem=64MB"
-
-  # 2. Service for your application/manager
   db-manager:
-    build: . # Builds from the current directory (where your Dockerfile is)
+    build: .
     container_name: ultar_db_platform
     restart: always
     ports:
-      - "3000:3000" # Expose the application's port
+      - "3000:3000"
+      - "5432:5432"
     env_file:
       - .env
-    # The application can now connect to the database using the service name 'db' 
-    # and port 5432 (e.g., host: db, port: 5432).
-    depends_on:
-      - db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
 
 volumes:
   pg_data:
