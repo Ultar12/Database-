@@ -38,8 +38,7 @@ app.post('/create', auth, async (req, res) => {
 
     const client = getClient();
     const dbUser = dbName;
-    const dbPass = crypto.randomBytes(16).toString('hex');
-
+    const dbPass = `Ultardb${dbName}`;
     try {
         await client.connect();
         
