@@ -67,20 +67,21 @@ app.post('/create', auth, async (req, res) => {
 });
 
 app.post('/rebuild', auth, (req, res) => {
-    console.log("🚀 Rebuild requested by deploy bot...");
+    console.log("🚀 Rebuild requested...");
 
-    // The command NO LONGER needs 'cd' at the beginning
-    const command = 'sudo docker compose up -d --build';
+    // We use the full absolute path directly in the command
+    // This avoids the 'cd' and 'cwd' issues entirely
+    const command = 'sudo docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
 
-    // We pass the folder path as an OPTION instead
-    const options = {
-        cwd: '/home/ubuntu/ultar-db' 
-    };
-
-    exec(command, options, (error, stdout, stderr) => {
+    exec(command, (error, stdout, stderr) => {
         if (error) {
             console.error(`❌ Rebuild Error: ${error.message}`);
-            return res.status(500).json({ success: false, error: error.message });
+            // Send back the specific error to your deploy bot for debugging
+            return res.status(500).json({ 
+                success: false, 
+                error: "Command failed", 
+                details: error.message 
+            });
         }
         
         console.log(`✅ Rebuild Output: ${stdout}`);
@@ -91,6 +92,7 @@ app.post('/rebuild', auth, (req, res) => {
         });
     });
 });
+
 
 
 // --- DELETE DATABASE ROUTE ---
