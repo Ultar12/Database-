@@ -66,27 +66,32 @@ app.post('/create', auth, async (req, res) => {
     }
 });
 
-// --- 🛠️ NEW: REBUILD ROUTE ---
 app.post('/rebuild', auth, (req, res) => {
-    console.log("Rebuild requested by deploy bot...");
+    console.log("🚀 Rebuild requested by deploy bot...");
 
-    // This command moves to your folder and runs the build
-    const command = 'cd /home/ubuntu/ultar-db && sudo docker compose up -d --build';
+    // The command NO LONGER needs 'cd' at the beginning
+    const command = 'sudo docker compose up -d --build';
 
-    exec(command, (error, stdout, stderr) => {
+    // We pass the folder path as an OPTION instead
+    const options = {
+        cwd: '/home/ubuntu/ultar-db' 
+    };
+
+    exec(command, options, (error, stdout, stderr) => {
         if (error) {
-            console.error(`Rebuild Error: ${error.message}`);
+            console.error(`❌ Rebuild Error: ${error.message}`);
             return res.status(500).json({ success: false, error: error.message });
         }
         
-        console.log(`Rebuild Output: ${stdout}`);
+        console.log(`✅ Rebuild Output: ${stdout}`);
         res.json({ 
             success: true, 
-            message: "Rebuild started successfully",
+            message: "Rebuild finished successfully",
             output: stdout 
         });
     });
 });
+
 
 // --- DELETE DATABASE ROUTE ---
 app.post('/delete', auth, async (req, res) => {
