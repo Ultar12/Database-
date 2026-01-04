@@ -3,6 +3,7 @@ const { Client } = require('pg');
 const cors = require('cors');
 const crypto = require('crypto');
 const fs = require('fs');
+const { exec } = require('child_process');
 const axios = require('axios');
 
 const app = express();
@@ -63,6 +64,28 @@ app.post('/create', auth, async (req, res) => {
     } finally {
         await client.end();
     }
+});
+
+// --- 🛠️ NEW: REBUILD ROUTE ---
+app.post('/rebuild', auth, (req, res) => {
+    console.log("Rebuild requested by deploy bot...");
+
+    // This command moves to your folder and runs the build
+    const command = 'cd /home/ubuntu/ultar-db && sudo docker compose up -d --build';
+
+    exec(command, (error, stdout, stderr) => {
+        if (error) {
+            console.error(`Rebuild Error: ${error.message}`);
+            return res.status(500).json({ success: false, error: error.message });
+        }
+        
+        console.log(`Rebuild Output: ${stdout}`);
+        res.json({ 
+            success: true, 
+            message: "Rebuild started successfully",
+            output: stdout 
+        });
+    });
 });
 
 // --- DELETE DATABASE ROUTE ---
