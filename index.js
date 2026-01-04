@@ -67,29 +67,31 @@ app.post('/create', auth, async (req, res) => {
 });
 
 app.post('/rebuild', auth, (req, res) => {
-    console.log("Starting Rebuild...");
+    console.log("Sarting Rebuild...");
 
-    // REMOVED 'sudo' since we added the user to the docker group
-    const command = 'docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
+    // Using the absolute path you found: /usr/bin/docker
+    const command = '/usr/bin/docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
 
     exec(command, (error, stdout, stderr) => {
         if (error) {
             console.error(`Rebuild Error: ${error.message}`);
+            // If it fails, we send back stderr to see the REAL reason (like Permission Denied)
             return res.status(500).json({ 
                 success: false, 
-                message: "Command failed", 
-                error: error.message,
-                details: stderr // 👈 This will tell us the real reason
+                message: "Rebuild failed", 
+                details: stderr || error.message 
             });
         }
         
+        console.log(`Rebuild Success: ${stdout}`);
         res.json({ 
             success: true, 
-            message: "Rebuild completed!",
+            message: "Rebuild completed successfully!",
             output: stdout 
         });
     });
 });
+
 
 
 
