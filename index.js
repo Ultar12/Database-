@@ -67,31 +67,30 @@ app.post('/create', auth, async (req, res) => {
 });
 
 app.post('/rebuild', auth, (req, res) => {
-    console.log("🚀 Rebuild requested...");
+    console.log("Starting Rebuild...");
 
-    // We use the full absolute path directly in the command
-    // This avoids the 'cd' and 'cwd' issues entirely
-    const command = 'sudo docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
+    // REMOVED 'sudo' since we added the user to the docker group
+    const command = 'docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
 
     exec(command, (error, stdout, stderr) => {
         if (error) {
-            console.error(`❌ Rebuild Error: ${error.message}`);
-            // Send back the specific error to your deploy bot for debugging
+            console.error(`Rebuild Error: ${error.message}`);
             return res.status(500).json({ 
                 success: false, 
-                error: "Command failed", 
-                details: error.message 
+                message: "Command failed", 
+                error: error.message,
+                details: stderr // 👈 This will tell us the real reason
             });
         }
         
-        console.log(`✅ Rebuild Output: ${stdout}`);
         res.json({ 
             success: true, 
-            message: "Rebuild finished successfully",
+            message: "Rebuild completed!",
             output: stdout 
         });
     });
 });
+
 
 
 
