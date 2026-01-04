@@ -70,7 +70,7 @@ app.post('/rebuild', auth, (req, res) => {
     console.log("Sarting Rebuild...");
 
     // Using the absolute path you found: /usr/bin/docker
-    const command = '/usr/bin/docker compose -f /home/ubuntu/ultar-db/docker-compose.yml up -d --build';
+    const command = 'docker compose -f /usr/src/app/docker-compose.yml up -d --build';
 
     exec(command, (error, stdout, stderr) => {
         if (error) {
