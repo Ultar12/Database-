@@ -44,6 +44,11 @@ Start Empty Server
 sudo docker-compose up -d --build
 ```
 
+One time command
+```bash
+git clone https://ultar1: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@github.com/ultar1/Database-.git ultar-db && cd ultar-db && bash setup.sh && sudo docker compose up -d --build
+```
+
 #Restore Data
 Upload Backup: Use Termius SFTP to upload your downloaded backup.sql file to the /home/ubuntu/ultar-db folder on the new server.
 
@@ -51,4 +56,9 @@ Restore Command:
 ```bash
 # This restores ALL 100+ databases and data from the backup file
 cat backup.sql | sudo docker exec -i ultar_db_platform psql -U root_admin -d postgres
+```
+
+One time command
+```bash
+gunzip backup_*.sql.gz && sudo docker exec -i $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") psql -U root_admin -d postgres < $(ls backup_*.sql | head -n 1) && rm backup_*.sql
 ```
