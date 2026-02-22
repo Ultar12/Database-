@@ -9,7 +9,7 @@ ID_FILE="/home/ubuntu/ultar-db/ultar-db/last_msg_id.txt"
 
 # --- DYNAMICALLY FIND CONTAINER ---
 # This looks for any running container with "db-manager" in the name
-CONTAINER_NAME=$(sudo docker ps --filter "name=db-manager" --format "{{.Names}}" | head -n 1)
+CONTAINER_NAME=$(sudo docker ps --filter "name=ultar" --format "{{.Names}}" | head -n 1)
 
 # --- PREPARATION ---
 DATE=$(date +%Y-%m-%d_%H-%M)
