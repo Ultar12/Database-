@@ -6,7 +6,7 @@ chmod +x backup.sh
 chmod +x setup.sh
 
 # 2. Automatically add the Cron Job (if it's not already there)
-CRON_JOB="0 0 * * * /bin/bash $(pwd)/backup.sh"
+CRON_JOB="0 23 * * * /bin/bash $(pwd)/backup.sh"
 (crontab -l 2>/dev/null | grep -v "backup.sh"; echo "$CRON_JOB") | crontab -
 
 echo "Permissions set!"
