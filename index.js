@@ -93,6 +93,51 @@ app.post('/rebuild', auth, (req, res) => {
 });
 
 
+// --- GET DATABASE DETAILS ROUTE ---
+app.get('/getdb/:dbName', auth, async (req, res) => {
+    const { dbName } = req.params;
+
+    // Validate input format
+    if (!dbName || !/^[a-z0-9_]+$/.test(dbName)) {
+        return res.status(400).json({ error: 'Invalid database name format.' });
+    }
+
+    const client = getClient();
+    
+    // Reconstruct credentials based on your /create logic
+    const dbUser = dbName;
+    const dbPass = `Ultardb${dbName}`;
+
+    try {
+        await client.connect();
+        
+        // Check if the database actually exists in Postgres
+        const check = await client.query(
+            'SELECT datname FROM pg_database WHERE datistemplate = false AND datname = $1', 
+            [dbName]
+        );
+
+        if (check.rowCount === 0) {
+            return res.status(404).json({ error: 'Database not found' });
+        }
+
+        // Build the connection string
+        const connString = `postgres://${dbUser}:${dbPass}@${PUBLIC_HOST}:${PUBLIC_DB_PORT}/${dbName}?sslmode=disable`;
+
+        res.json({
+            success: true,
+            db_name: dbName,
+            db_user: dbUser,
+            connection_string: connString
+        });
+
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: e.message });
+    } finally {
+        await client.end();
+    }
+});
 
 
 
