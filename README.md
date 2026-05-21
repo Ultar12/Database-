@@ -34,8 +34,11 @@ sudo curl -L "https://github.com/docker/compose/releases/download/v2.29.2/docker
 sudo chmod +x /usr/local/bin/docker-compose
 
 # Clone Repo (Use your GitHub Token)
-git clone https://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@github.com/ultar1/Database-.git
+
+git clone https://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@github.com/ultar1/Database-.git
+
 mv Database- ultar-db
+
 cd ultar-db
 ```
 
