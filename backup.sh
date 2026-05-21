@@ -4,9 +4,8 @@
 TOKEN="8722377131:AAEr1SsPWXKy8m4WbTJBe7vrN03M2hZozhY"
 CHAT_ID="7710721646"
 DB_USER="root_admin"
-DB_NAME="postgres"
-# Using a relative path so it works regardless of where the repo is cloned
-ID_FILE="$(pwd)/last_msg_id.txt"
+# Using an absolute path to avoid directory mismatch issues when run by cron
+ID_FILE="/home/ubuntu/last_msg_id.txt"
 
 # --- DYNAMICALLY FIND CONTAINER ---
 CONTAINER_NAME=$(sudo docker ps --filter "name=ultar" --format "{{.Names}}" | head -n 1)
@@ -24,8 +23,8 @@ fi
 DISK_USAGE=$(df -h | grep '^/dev/' | head -1 | awk '{print $5}')
 RAM_USAGE=$(free -m | awk 'NR==2{printf "%.2f%%", $3*100/$2 }')
 
-# 2. Export database and compress
-sudo docker exec $CONTAINER_NAME pg_dump -U $DB_USER $DB_NAME | gzip > /tmp/$FILE_NAME
+# 2. Export ALL 100+ databases and compress
+sudo docker exec $CONTAINER_NAME pg_dumpall -U $DB_USER | gzip > /tmp/$FILE_NAME
 
 # 3. Delete the previous pinned message
 if [ -f "$ID_FILE" ]; then
@@ -52,4 +51,3 @@ fi
 
 # 6. Cleanup
 rm /tmp/$FILE_NAME
-
