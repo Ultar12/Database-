@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- HARDCODED CONFIGURATION ---
-TOKEN="8722377131:AAEr1SsPWXKy8m4WbTJBe7vrN03M2hZozhY"
+TOKEN="8772053511:AAGJeGL7zp4bcLolb0Uqs7NVwhV7XYV-3M4"
 CHAT_ID="7710721646"
 DB_USER="root_admin"
 # Using an absolute path to avoid directory mismatch issues when run by cron
