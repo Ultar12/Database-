@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- HARDCODED CONFIGURATION ---
-TOKEN="8772053511:AAGJeGL7zp4bcLolb0Uqs7NVwhV7XYV-3M4"
+TOKEN="8625498320:AAENzS6Nxf31XYfPTcp24uIirdKLSiCVFoE"
 CHAT_ID="7710721646"
 DB_USER="root_admin"
 ID_FILE="/home/ubuntu/last_msg_id.txt"
