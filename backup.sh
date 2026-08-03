@@ -4,7 +4,6 @@
 TOKEN="8772053511:AAGJeGL7zp4bcLolb0Uqs7NVwhV7XYV-3M4"
 CHAT_ID="7710721646"
 DB_USER="root_admin"
-# Using an absolute path to avoid directory mismatch issues when run by cron
 ID_FILE="/home/ubuntu/last_msg_id.txt"
 
 # --- DYNAMICALLY FIND CONTAINER ---
@@ -23,7 +22,7 @@ fi
 DISK_USAGE=$(df -h | grep '^/dev/' | head -1 | awk '{print $5}')
 RAM_USAGE=$(free -m | awk 'NR==2{printf "%.2f%%", $3*100/$2 }')
 
-# 2. Export ALL 100+ databases and compress locally
+# 2. Export ALL databases and compress locally
 sudo docker exec $CONTAINER_NAME pg_dumpall -U $DB_USER | gzip > /tmp/$FILE_NAME
 
 # 3. Upload off-site to Cloudflare R2
@@ -32,19 +31,19 @@ rclone copy /tmp/$FILE_NAME cloud-backup:ultar-db-backups/ \
     --no-update-modtime \
     --ignore-checksum
 
-# 4. Retain last 7 days of backups on Cloudflare R2
-rclone delete cloud-backup:ultar-db-backups/ --min-age 7d
+# 4. Retain only backups from the last 24 hours to stay under the 10GB free tier
+rclone delete cloud-backup:ultar-db-backups/ --min-age 24h
 
-# 5. Delete the previous pinned message on Telegram
+# 5. Delete previous Telegram pinned message
 if [ -f "$ID_FILE" ]; then
     OLD_ID=$(cat "$ID_FILE")
     curl -s -X POST "https://api.telegram.org/bot$TOKEN/deleteMessage" \
          -d "chat_id=$CHAT_ID" -d "message_id=$OLD_ID"
 fi
 
-# 6. Send new backup with Health Report to Telegram and capture Message ID
+# 6. Send new backup to Telegram with Health Report
 RESPONSE=$(curl -s -F document=@"/tmp/$FILE_NAME" \
-     -F caption="Daily Backup - $DATE
+     -F caption="Hourly Backup - $DATE
 Disk Usage: $DISK_USAGE
 RAM Usage: $RAM_USAGE
 Off-site Sync: SUCCESS (Cloudflare R2)" \
@@ -59,5 +58,5 @@ if [ ! -z "$NEW_ID" ]; then
     echo "$NEW_ID" > "$ID_FILE"
 fi
 
-# 8. Local Cleanup
+# 8. Cleanup temporary local file
 rm /tmp/$FILE_NAME
