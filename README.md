@@ -23,18 +23,22 @@
 
 ### 1. Install Software & Clone Repository
 This installs Docker, Docker Compose, and Rclone, then pulls your database files straight from GitHub.
+
 ```bash
 sudo apt update && sudo apt install docker.io rclone -y
-sudo curl -L "[https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname](https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname) -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+
+PROTO="https"
+sudo curl -L "$PROTO://[github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname](https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname) -s)-$(uname -m)" -o /usr/local/bin/docker-compose
 sudo chmod +x /usr/local/bin/docker-compose
 sudo usermod -aG docker $USER
 
-git clone [https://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@github.com/ultar1/Database-.git](https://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@github.com/ultar1/Database-.git) ultar-db
+git clone "$PROTO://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@github.com/ultar1/Database-.git" ultar-db
 cd ultar-db
 ```
 
 ### 2. Configure Cloudflare R2 Off-site Backups
 This instantly injects your R2 credentials without needing to use the manual setup wizard.
+
 ```bash
 mkdir -p ~/.config/rclone
 cat <<EOF> ~/.config/rclone/rclone.conf
@@ -50,11 +54,13 @@ EOF
 
 ### 3. Automate Hourly Backups
 This adds the script to the background scheduler so it runs every hour automatically.
+
 ```bash
 (crontab -l 2>/dev/null; echo "0 * * * * /bin/bash /home/ubuntu/ultar-db/backup.sh > /dev/null 2>&1") | crontab -
 ```
 
 ### 4. Start Empty Server
+
 ```bash
 sudo docker-compose up -d --build
 ```
@@ -71,6 +77,7 @@ rclone cat cloud-backup:ultar-db-backups/$(rclone lsf cloud-backup:ultar-db-back
 
 ### Optional: Manual Backup Command
 *(Note: If you ever need to run a manual backup locally without the automation script, use this command):*
+
 ```bash
 sudo docker exec -t $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") pg_dumpall -c -U root_admin > manual_backup.sql
 ```
