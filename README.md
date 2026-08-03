@@ -36,7 +36,18 @@ git clone "$PROTO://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@github.com/ultar1/D
 cd ultar-db
 ```
 
-### 2. Configure Cloudflare R2 Off-site Backups
+### 2. Add 2GB Swap Space (Prevents OOM Database Crashes)
+This allocates virtual memory overflow so heavy tasks like `/copydb` don't crash PostgreSQL on 1GB RAM servers.
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+### 3. Configure Cloudflare R2 Off-site Backups
 This instantly injects your R2 credentials without needing to use the manual setup wizard.
 
 ```bash
@@ -52,14 +63,14 @@ region = auto
 EOF
 ```
 
-### 3. Automate Hourly Backups
+### 4. Automate Hourly Backups
 This adds the script to the background scheduler so it runs every hour automatically.
 
 ```bash
 (crontab -l 2>/dev/null; echo "0 * * * * /bin/bash /home/ubuntu/ultar-db/backup.sh > /dev/null 2>&1") | crontab -
 ```
 
-### 4. Start Empty Server
+### 5. Start Empty Server
 
 ```bash
 sudo docker-compose up -d --build
