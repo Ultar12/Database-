@@ -61,15 +61,12 @@ sudo docker-compose up -d --build
 
 ---
 
-# 🔄 Phase 4: Restore Data
+# 🔄 Phase 4: Restore Data from Cloudflare R2
 
-### Step 1: Upload Backup
-Use Termius SFTP to upload your latest `backup_YYYY-MM-DD_HH-MM.sql.gz` file (downloaded from Cloudflare R2 or Telegram) into the `/home/ubuntu/ultar-db` folder on the new server.
+This single command fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all 100+ databases directly into PostgreSQL inside Docker:
 
-### Step 2: Restore Command
-This one-time command unzips the file, targets the active database container, restores ALL 100+ databases perfectly, and deletes the unzipped file to save space.
 ```bash
-gunzip backup_*.sql.gz && sudo docker exec -i $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") psql -U root_admin -d postgres < $(ls backup_*.sql | head -n 1) && rm backup_*.sql
+rclone cat cloud-backup:ultar-db-backups/$(rclone lsf cloud-backup:ultar-db-backups/ --files-only | sort -r | head -n 1) | gzip -dc | sudo docker exec -i $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") psql -U root_admin -d postgres
 ```
 
 ### Optional: Manual Backup Command
