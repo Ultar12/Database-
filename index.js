@@ -71,7 +71,9 @@ app.post('/backup', auth, (req, res) => {
     exec('/bin/bash /usr/src/app/backup.sh', {
         timeout: 15 * 60 * 1000,
         maxBuffer: 1024 * 1024,
-        env: process.env
+        // /backupall owns the user-facing Telegram message. The standalone
+        // midnight cron job still delivers the archive directly to Telegram.
+        env: { ...process.env, BACKUP_SKIP_TELEGRAM: '1' }
     }, (error, stdout, stderr) => {
         if (error) {
             console.error(`[Backup] Failed: ${error.message}`);

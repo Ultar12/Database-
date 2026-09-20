@@ -80,7 +80,7 @@ rclone delete "$BACKUP_REMOTE" --min-age 24h || \
 
 # Telegram delivery happens once per UTC midnight cron run. Telegram bots generally
 # cannot send files near/above 50 MB, so large backups remain safely in R2 and get a notice.
-if [[ "$CURRENT_HOUR" == "00" ]]; then
+if [[ "$CURRENT_HOUR" == "00" && "${BACKUP_SKIP_TELEGRAM:-0}" != "1" ]]; then
     TELEGRAM_TOKEN="${BACKUP_TELEGRAM_BOT_TOKEN:-${TELEGRAM_BOT_TOKEN:-}}"
     TELEGRAM_CHAT_ID="${BACKUP_TELEGRAM_CHAT_ID:-${TELEGRAM_CHAT_ID:-}}"
 
