@@ -32,7 +32,7 @@ sudo curl -L "$PROTO://[github.com/docker/compose/releases/download/v2.29.2/dock
 sudo chmod +x /usr/local/bin/docker-compose
 sudo usermod -aG docker $USER
 
-git clone "$PROTO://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@github.com/ultar1/Database-.git" ultar-db
+git clone "$PROTO://<USE_A_ROTATED_TOKEN>@github.com/ultar1/Database-.git" ultar-db
 cd ultar-db
 ```
 
