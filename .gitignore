@@ -1,0 +1,4 @@
+.env
+backup.env
+/tmp/ultar-db-backups/
+last_backup_message_id

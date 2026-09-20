@@ -32,7 +32,7 @@ sudo curl -L "$PROTO://[github.com/docker/compose/releases/download/v2.29.2/dock
 sudo chmod +x /usr/local/bin/docker-compose
 sudo usermod -aG docker $USER
 
-git clone "$PROTO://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@github.com/ultar1/Database-.git" ultar-db
+git clone "$PROTO://<USE_A_ROTATED_TOKEN>@github.com/ultar1/Database-.git" ultar-db
 cd ultar-db
 ```
 
@@ -56,8 +56,8 @@ cat <<EOF> ~/.config/rclone/rclone.conf
 [cloud-backup]
 type = s3
 provider = Cloudflare
-access_key_id = 1a8e05c98da900c94a490eaae503de6f
-secret_access_key = e29deae36b244e8040492c8bc3c0ecf0b67c17c81684ad5dbed5ba08aa9cfa8d
+access_key_id <REPLACE_WITH_R2_ACCESS_KEY>
+secret_access_key <REPLACE_WITH_R2_SECRET>
 endpoint = 78902e75713a4b2585889422d29c7421.r2.cloudflarestorage.com
 region = auto
 EOF
@@ -92,3 +92,34 @@ rclone cat cloud-backup:ultar-db-backups/$(rclone lsf cloud-backup:ultar-db-back
 ```bash
 sudo docker exec -t $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") pg_dumpall -c -U root_admin > manual_backup.sql
 ```
+
+
+## Reliable backup setup
+
+The backup job creates a verified `pg_dumpall` archive containing all PostgreSQL databases and roles. The archive is compressed as `backup_YYYY-MM-DD_HH-MM-SS.sql.gz`. This is preferable to a plain `.txt` file: it is smaller and can be restored directly with `gzip -dc backup.sql.gz | psql`.
+
+Copy the configuration template to the AWS server and keep it outside the repository:
+
+```bash
+sudo install -d -m 700 /etc/ultar-db
+sudo cp backup.env.example /etc/ultar-db/backup.env
+sudo chmod 600 /etc/ultar-db/backup.env
+sudo nano /etc/ultar-db/backup.env
+```
+
+Set the rotated Telegram bot token, the admin chat ID, and the existing R2 remote. Then install the hourly job:
+
+```bash
+sudo install -m 700 backup.sh /usr/local/sbin/ultar-db-backup
+(crontab -l 2>/dev/null; echo '0 * * * * /usr/local/sbin/ultar-db-backup >> /var/log/ultar-db-backup.log 2>&1') | crontab -
+```
+
+The script uses a lock so two backups cannot overlap, fails if `pg_dumpall` or gzip validation fails, uploads only verified archives to R2, and retains the R2 backups for 24 hours. At **00:00 in `BACKUP_TIMEZONE`** (UTC by default), it sends the compressed archive to the configured Telegram chat and pins the new message. Telegram has a file-size limit; if the archive is too large, the script leaves it safely in R2 and sends a warning instead of falsely reporting delivery.
+
+Before relying on the schedule, run one manual test on the AWS server:
+
+```bash
+sudo /usr/local/sbin/ultar-db-backup
+```
+
+Then verify the log, the R2 object, and the Telegram message. The old repository version embedded credentials in the script and documentation; rotate those credentials and never commit the real values again.
