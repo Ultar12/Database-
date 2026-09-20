@@ -32,8 +32,9 @@ sudo curl -L "$PROTO://[github.com/docker/compose/releases/download/v2.29.2/dock
 sudo chmod +x /usr/local/bin/docker-compose
 sudo usermod -aG docker $USER
 
-git clone "$PROTO://<USE_A_ROTATED_TOKEN>@github.com/ultar1/Database-.git" ultar-db
-cd ultar-db
+# Clone directly into one directory; do not append another "ultar-db" path.
+git clone "https://<YOUR_ROTATED_GITHUB_TOKEN>@github.com/Ultar12/Database-.git" ~/ultar-db
+cd ~/ultar-db
 ```
 
 ### 2. Add 2GB Swap Space (Prevents OOM Database Crashes)
@@ -138,8 +139,8 @@ On the new server, install the required software, clone this repository, configu
 
 ```bash
 sudo apt update && sudo apt install docker.io rclone -y
-git clone https://github.com/Ultar12/Database-.git ultar-db
-cd ultar-db
+git clone "https://<YOUR_ROTATED_GITHUB_TOKEN>@github.com/Ultar12/Database-.git" ~/ultar-db
+cd ~/ultar-db
 # Configure POSTGRES_USER, POSTGRES_PASSWORD, SERVICE_SECRET,
 # and PUBLIC_HOST=<NEW_AWS_PUBLIC_IP> in .env.
 sudo docker compose up -d --build
