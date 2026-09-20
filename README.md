@@ -80,10 +80,10 @@ sudo docker-compose up -d --build
 
 # 🔄 Phase 4: Restore Data from Cloudflare R2
 
-This single command fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all 100+ databases directly into PostgreSQL inside Docker:
+The guarded repository script fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all databases directly into PostgreSQL inside Docker:
 
 ```bash
-rclone cat cloud-backup:ultar-db-backups/$(rclone lsf cloud-backup:ultar-db-backups/ --files-only | sort -r | head -n 1) | gzip -dc | sudo docker exec -i $(sudo docker ps --filter "name=ultar" --format "{{.Names}}") psql -U root_admin -d postgres
+RESTORE_CONFIRM=YES ./restore_latest.sh
 ```
 
 ### Optional: Manual Backup Command
@@ -128,3 +128,35 @@ Then verify the log, the R2 object, and the Telegram message. The old repository
 ## On-demand Telegram-triggered backup
 
 The authenticated `POST /backup` endpoint runs the same validated `backup.sh` workflow on demand. The Telegram bot calls this endpoint as the final phase of `/backupall`, after backing up bot settings and synchronizing the main database. The endpoint returns only the final backup log tail to the bot; the archive itself is uploaded to R2 and is sent to Telegram at midnight when it fits Telegram's file-size limit.
+
+
+## Fresh AWS server recovery
+
+Use this procedure when the previous AWS account or server is unavailable. The backup archive is a compressed PostgreSQL text dump, so it restores the database roles, databases, tables, bot data, and Baileys session records contained in the archive.
+
+On the new server, install the required software, clone this repository, configure `.env` with the new public IP, and start the empty database service:
+
+```bash
+sudo apt update && sudo apt install docker.io rclone -y
+git clone https://github.com/Ultar12/Database-.git ultar-db
+cd ultar-db
+# Configure POSTGRES_USER, POSTGRES_PASSWORD, SERVICE_SECRET,
+# and PUBLIC_HOST=<NEW_AWS_PUBLIC_IP> in .env.
+sudo docker compose up -d --build
+```
+
+Configure Rclone with the existing `cloud-backup` remote, then run the guarded restore script:
+
+```bash
+RESTORE_CONFIRM=YES ./restore_latest.sh
+```
+
+The script selects the newest `.sql.gz` archive from `cloud-backup:ultar-db-backups/`, checks that the PostgreSQL container is running, streams the decompressed SQL into the maintenance database, and stops on download, decompression, or PostgreSQL errors. It is intentionally guarded so a full restore cannot happen accidentally.
+
+After PostgreSQL is restored, update the database host in the Heroku apps from the Telegram administrator account:
+
+```text
+/updatehost NEW_AWS_PUBLIC_IP
+```
+
+This changes only non-Neon `DATABASE_URL` hostnames and updates the main bot's AWS API host. Set the bot's `SELF_HOSTED_DB_URL` to `http://NEW_AWS_PUBLIC_IP:3000` and ensure its `SELF_HOSTED_DB_SECRET` matches the new server's `SERVICE_SECRET`. Finally, check `/dbstats`, test one bot, and confirm that its existing Baileys session reconnects before bringing all traffic back.
