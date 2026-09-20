@@ -2,12 +2,7 @@
 set -Eeuo pipefail
 
 # Run this on a fresh AWS server after PostgreSQL is running.
-# Set RESTORE_CONFIRM=YES to avoid accidental full-server restores.
-if [[ "${RESTORE_CONFIRM:-}" != "YES" ]]; then
-    echo "This restores ALL databases from the newest R2 backup." >&2
-    echo "Run with: RESTORE_CONFIRM=YES $0" >&2
-    exit 2
-fi
+# This restores ALL databases from the newest R2 backup.
 
 CONTAINER_NAME="${DATABASE_CONTAINER_NAME:-ultar_db_platform}"
 DB_USER="${POSTGRES_USER:-root_admin}"

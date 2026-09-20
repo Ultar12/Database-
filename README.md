@@ -80,10 +80,10 @@ sudo docker-compose up -d --build
 
 # 🔄 Phase 4: Restore Data from Cloudflare R2
 
-The guarded repository script fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all databases directly into PostgreSQL inside Docker:
+The repository script fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all databases directly into PostgreSQL inside Docker:
 
 ```bash
-RESTORE_CONFIRM=YES ./restore_latest.sh
+./restore_latest.sh
 ```
 
 ### Optional: Manual Backup Command
@@ -145,10 +145,10 @@ cd ultar-db
 sudo docker compose up -d --build
 ```
 
-Configure Rclone with the existing `cloud-backup` remote, then run the guarded restore script:
+Configure Rclone with the existing `cloud-backup` remote, then run the restore script:
 
 ```bash
-RESTORE_CONFIRM=YES ./restore_latest.sh
+./restore_latest.sh
 ```
 
 The script selects the newest `.sql.gz` archive from `cloud-backup:ultar-db-backups/`, checks that the PostgreSQL container is running, streams the decompressed SQL into the maintenance database, and stops on download, decompression, or PostgreSQL errors. It is intentionally guarded so a full restore cannot happen accidentally.
