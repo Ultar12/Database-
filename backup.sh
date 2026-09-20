@@ -30,10 +30,20 @@ if ! flock -n 9; then
     exit 0
 fi
 
-CONTAINER_NAME="$(sudo docker ps --filter 'name=ultar' --format '{{.Names}}' | head -n 1)"
+CONTAINER_NAME=""
+DOCKER_CMD=()
+if command -v docker >/dev/null 2>&1; then
+    if docker ps >/dev/null 2>&1; then
+        DOCKER_CMD=(docker)
+    elif sudo docker ps >/dev/null 2>&1; then
+        DOCKER_CMD=(sudo docker)
+    fi
+fi
+if ((${#DOCKER_CMD[@]} > 0)); then
+    CONTAINER_NAME="$("${DOCKER_CMD[@]}" ps --filter 'name=ultar' --format '{{.Names}}' | head -n 1)"
+fi
 if [[ -z "$CONTAINER_NAME" ]]; then
-    echo "ERROR: Database container not found." >&2
-    exit 1
+    CONTAINER_NAME="local-postgres"
 fi
 
 BACKUP_PATH="$BACKUP_DIR/$FILE_NAME"
@@ -47,7 +57,11 @@ RAM_USAGE="$(free -m | awk 'NR==2 {printf "%.2f%%", $3*100/$2}')"
 
 # pipefail makes a failed pg_dumpall fail the whole pipeline.
 echo "[$(date -Is)] Dumping all PostgreSQL databases from $CONTAINER_NAME..."
-sudo docker exec "$CONTAINER_NAME" pg_dumpall -U "$DB_USER" | gzip -n > "$BACKUP_PATH"
+if [[ -n "$CONTAINER_NAME" && "$CONTAINER_NAME" != "local-postgres" ]]; then
+    "${DOCKER_CMD[@]}" exec "$CONTAINER_NAME" pg_dumpall -U "$DB_USER" | gzip -n > "$BACKUP_PATH"
+else
+    PGPASSWORD="${POSTGRES_PASSWORD:-}" pg_dumpall -h localhost -U "$DB_USER" | gzip -n > "$BACKUP_PATH"
+fi
 gzip -t "$BACKUP_PATH"
 BACKUP_BYTES="$(stat -c '%s' "$BACKUP_PATH")"
 if [[ "$BACKUP_BYTES" -le 0 ]]; then

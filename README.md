@@ -123,3 +123,8 @@ sudo /usr/local/sbin/ultar-db-backup
 ```
 
 Then verify the log, the R2 object, and the Telegram message. The old repository version embedded credentials in the script and documentation; rotate those credentials and never commit the real values again.
+
+
+## On-demand Telegram-triggered backup
+
+The authenticated `POST /backup` endpoint runs the same validated `backup.sh` workflow on demand. The Telegram bot calls this endpoint as the final phase of `/backupall`, after backing up bot settings and synchronizing the main database. The endpoint returns only the final backup log tail to the bot; the archive itself is uploaded to R2 and is sent to Telegram at midnight when it fits Telegram's file-size limit.

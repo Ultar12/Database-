@@ -2,7 +2,7 @@ FROM postgres:16
 
 # 1. Install Node.js, NPM, and OpenSSL (for SSL certs)
 # Removed 'unzip' and 'ngrok' steps as they are no longer needed on AWS
-RUN apt-get update && apt-get install -y curl gnupg2 openssl && \
+RUN apt-get update && apt-get install -y curl gnupg2 openssl rclone && \
     curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
     apt-get install -y nodejs
 
@@ -13,13 +13,14 @@ WORKDIR /app
 COPY package.json .
 COPY index.js .
 COPY start.sh .
+COPY backup.sh .
 
 # 4. Install Node dependencies
 RUN npm install
 
 # 5. Permissions
 # Ensure the script is executable and Postgres owns its data folder
-RUN chmod +x start.sh
+RUN chmod +x start.sh backup.sh
 RUN chown -R postgres:postgres /var/lib/postgresql
 
 # 6. Environment defaults

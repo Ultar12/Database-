@@ -15,6 +15,7 @@ services:
       - pg_data:/var/lib/postgresql/data
       - .:/usr/src/app
       - /var/run/docker.sock:/var/run/docker.sock
+      - /home/ubuntu/.config/rclone:/root/.config/rclone:ro
 
 volumes:
   pg_data:

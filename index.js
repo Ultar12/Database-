@@ -66,6 +66,29 @@ app.post('/create', auth, async (req, res) => {
     }
 });
 
+// --- RUN BACKUP ROUTE ---
+app.post('/backup', auth, (req, res) => {
+    exec('/bin/bash /usr/src/app/backup.sh', {
+        timeout: 15 * 60 * 1000,
+        maxBuffer: 1024 * 1024,
+        env: process.env
+    }, (error, stdout, stderr) => {
+        if (error) {
+            console.error(`[Backup] Failed: ${error.message}`);
+            return res.status(500).json({
+                success: false,
+                error: stderr || error.message,
+                output: stdout.slice(-4000)
+            });
+        }
+        res.json({
+            success: true,
+            message: 'Backup completed successfully.',
+            output: stdout.slice(-4000)
+        });
+    });
+});
+
 app.post('/rebuild', auth, (req, res) => {
     console.log("Sarting Rebuild...");
 
