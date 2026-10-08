@@ -32,7 +32,7 @@ sudo usermod -aG docker "$USER"
 
 
 # Clone directly into one directory; do not append another "ultar-db" path.
-git clone "https://@github.com/Ultar12/Database-.git" ~/ultar-db
+git clone "https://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@github.com/Ultar12/Database-.git" ~/ultar-db
 cd ~/ultar-db
 ```
 
