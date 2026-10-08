@@ -49,19 +49,25 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
 ### 3. Configure Cloudflare R2 Off-site Backups
-This instantly injects your R2 credentials without needing to use the manual setup wizard.
+This loads the R2 credentials from `.env` and creates the rclone configuration used by the backup and restore scripts. Do not commit real credentials to GitHub.
 
 ```bash
-mkdir -p ~/.config/rclone
-cat <<EOF> ~/.config/rclone/rclone.conf
+set -a
+source ./.env
+set +a
+
+mkdir -p "$HOME/.config/rclone"
+cat > "$HOME/.config/rclone/rclone.conf" <<EOF
 [cloud-backup]
 type = s3
 provider = Cloudflare
-access_key_id <REPLACE_WITH_R2_ACCESS_KEY>
-secret_access_key <REPLACE_WITH_R2_SECRET>
-endpoint = 78902e75713a4b2585889422d29c7421.r2.cloudflarestorage.com
+access_key_id = $ACCESS_KEY
+secret_access_key = $SECRET_KEY
+endpoint = https://78902e75713a4b2585889422d29c7421.r2.cloudflarestorage.com
 region = auto
 EOF
+chmod 600 "$HOME/.config/rclone/rclone.conf"
+unset ACCESS_KEY SECRET_KEY
 ```
 
 ### 4. Automate Hourly Backups
@@ -81,11 +87,21 @@ sudo docker compose up -d --build
 
 # 🔄 Phase 4: Restore Data from Cloudflare R2
 
-The repository script fetches the latest backup file from Cloudflare R2, decompresses it on the fly, and restores all databases directly into PostgreSQL inside Docker:
+### 1. Verify the R2 backup and restore the database
+
+First confirm that the R2 connection works and that a backup archive is available:
 
 ```bash
-./restore_latest.sh
+rclone lsf cloud-backup:ultar-db-backups
 ```
+
+If a `.sql.gz` filename appears, restore the latest archive directly into PostgreSQL:
+
+```bash
+bash ./restore_latest.sh
+```
+
+Wait for `Restore completed: ...` before verifying the imported databases.
 
 ### Optional: Manual Backup Command
 *(Note: If you ever need to run a manual backup locally without the automation script, use this command):*
