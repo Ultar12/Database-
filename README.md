@@ -25,15 +25,14 @@
 This installs Docker, Docker Compose, and Rclone, then pulls your database files straight from GitHub.
 
 ```bash
-sudo apt update && sudo apt install docker.io rclone -y
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 rclone
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
 
-PROTO="https"
-sudo curl -L "$PROTO://[github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname](https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname) -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-sudo usermod -aG docker $USER
 
 # Clone directly into one directory; do not append another "ultar-db" path.
-git clone "https://<YOUR_ROTATED_GITHUB_TOKEN>@github.com/Ultar12/Database-.git" ~/ultar-db
+git clone "https://@github.com/Ultar12/Database-.git" ~/ultar-db
 cd ~/ultar-db
 ```
 
@@ -52,7 +51,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 This loads the R2 credentials from `.env` and creates the rclone configuration used by the backup and restore scripts. Do not commit real credentials to GitHub.
 
 ```bash
-set -a
+set -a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
 source ./.env
 set +a
 
