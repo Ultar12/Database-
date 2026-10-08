@@ -74,7 +74,7 @@ This adds the script to the background scheduler so it runs every hour automatic
 ### 5. Start Empty Server
 
 ```bash
-sudo docker-compose up -d --build
+sudo docker compose up -d --build
 ```
 
 ---
