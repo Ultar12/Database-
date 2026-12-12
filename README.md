@@ -25,13 +25,8 @@
 From a fresh Ubuntu EC2 server, run these commands as the `ubuntu` user. Because the repository is private, use a GitHub token with repository read access. First download the installer for review, then run it. It installs the required packages, creates the 2 GB swap, clones or updates the repository, configures R2, installs the hourly backup cron job, and starts Docker Compose:
 
 ```bash
-read -rsp "GitHub token: " GITHUB_TOKEN; echo
-curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
-  https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh \
-  -o /tmp/setup-ec2.sh
-less /tmp/setup-ec2.sh
-GITHUB_TOKEN="$GITHUB_TOKEN" bash /tmp/setup-ec2.sh
-unset GITHUB_TOKEN
+curl -fsSL -H "Authorization: Bearer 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" https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh -o /tmp/setup-ec2.sh && less /tmp/setup-ec2.sh
+
 ```
 
 After it finishes, verify the hourly job with:
