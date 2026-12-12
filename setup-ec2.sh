@@ -5,6 +5,7 @@ REPO_URL="${REPO_URL:-https://github.com/Ultar12/Database-.git}"
 TARGET_DIR="${TARGET_DIR:-$HOME/ultar-db}"
 R2_ENDPOINT="${R2_ENDPOINT:-https://78902e75713a4b2585889422d29c7421.r2.cloudflarestorage.com}"
 SWAPFILE="${SWAPFILE:-/swapfile}"
+GITHUB_TOKEN="${GITHUB_TOKEN:-}"
 
 if [[ "$EUID" -eq 0 ]]; then
     echo "Run this script as the ubuntu user, not with sudo." >&2
@@ -38,14 +39,29 @@ if ! grep -qE "^[[:space:]]*${SWAPFILE//\//\\/}[[:space:]]+none[[:space:]]+swap[
 fi
 
 echo "[3/7] Cloning or updating the database repository..."
+GIT_CREDENTIAL_FILE=""
+cleanup_git_credentials() {
+    if [[ -n "$GIT_CREDENTIAL_FILE" ]]; then
+        rm -f -- "$GIT_CREDENTIAL_FILE"
+    fi
+}
+trap cleanup_git_credentials EXIT
+if [[ -n "$GITHUB_TOKEN" ]]; then
+    GIT_CREDENTIAL_FILE="$(mktemp)"
+    chmod 600 "$GIT_CREDENTIAL_FILE"
+    printf 'https://x-access-token:%s@github.com\n' "$GITHUB_TOKEN" > "$GIT_CREDENTIAL_FILE"
+    GIT_AUTH=(git -c credential.helper= -c "credential.helper=store --file=$GIT_CREDENTIAL_FILE")
+else
+    GIT_AUTH=(git)
+fi
 if [[ -d "$TARGET_DIR/.git" ]]; then
-    git -C "$TARGET_DIR" pull --ff-only
+    "${GIT_AUTH[@]}" -C "$TARGET_DIR" pull --ff-only
 else
     if [[ -e "$TARGET_DIR" ]]; then
         echo "ERROR: $TARGET_DIR exists but is not a Git repository." >&2
         exit 1
     fi
-    git clone "$REPO_URL" "$TARGET_DIR"
+    "${GIT_AUTH[@]}" clone "$REPO_URL" "$TARGET_DIR"
 fi
 cd "$TARGET_DIR"
 

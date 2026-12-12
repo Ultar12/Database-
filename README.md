@@ -22,10 +22,14 @@
 # 🐳 Phase 3: Server Setup & Automation (Inside Termius)
 
 ### One-command setup (recommended)
-From a fresh Ubuntu EC2 server, run this as the `ubuntu` user. It installs the required packages, creates the 2 GB swap, clones or updates the repository, configures R2, installs the hourly backup cron job, and starts Docker Compose:
+From a fresh Ubuntu EC2 server, run this as the `ubuntu` user. Because the repository is private, enter a GitHub token with repository read access when prompted. It installs the required packages, creates the 2 GB swap, clones or updates the repository, configures R2, installs the hourly backup cron job, and starts Docker Compose:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh | bash
+read -rsp "GitHub token: " GITHUB_TOKEN; echo
+curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+  https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh \
+  | GITHUB_TOKEN="$GITHUB_TOKEN" bash
+unset GITHUB_TOKEN
 ```
 
 After it finishes, verify the hourly job with:
@@ -45,7 +49,7 @@ sudo usermod -aG docker "$USER"
 
 
 # Clone directly into one directory; do not append another "ultar-db" path.
-git clone "https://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@github.com/Ultar12/Database-.git" ~/ultar-db
+git clone "https://github.com/Ultar12/Database-.git" ~/ultar-db
 cd ~/ultar-db
 ```
 
@@ -64,7 +68,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 This loads the R2 credentials from `.env` and creates the rclone configuration used by the backup and restore scripts. Do not commit real credentials to GitHub.
 
 ```bash
-set -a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
+set -a
 source ./.env
 set +a
 
