@@ -22,14 +22,14 @@
 # 🐳 Phase 3: Server Setup & Automation (Inside Termius)
 
 ### One-command setup (recommended)
-From a fresh Ubuntu EC2 server, run this single command as the `ubuntu` user. Enter a current GitHub token with repository read access when prompted. This downloads the installer and opens it for review:
+From a fresh Ubuntu EC2 server, run this single command as the `ubuntu` user. This downloads and runs the installer:
 
 ```bash
-GITHUB_TOKEN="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" && curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh -o /tmp/setup-ec2.sh && less /tmp/setup-ec2.sh; unset GITHUB_TOKEN
+GITHUB_TOKEN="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" && curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh -o /tmp/setup-ec2.sh && bash /tmp/setup-ec2.sh; status=$?; unset GITHUB_TOKEN; rm -f /tmp/setup-ec2.sh; exit $status
 
 ```
 
-Review the script before running it.
+The temporary installer is removed when the command finishes.
 
 ### 1. Install Software & Clone Repository
 This installs Docker, Docker Compose, and Rclone, then pulls your database files straight from GitHub.
