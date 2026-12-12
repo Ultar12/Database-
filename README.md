@@ -25,7 +25,8 @@
 From a fresh Ubuntu EC2 server, run this single command as the `ubuntu` user. Enter a current GitHub token with repository read access when prompted. This downloads the installer and opens it for review:
 
 ```bash
-read -rsp "GitHub token: " GITHUB_TOKEN; echo; curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh -o /tmp/setup-ec2.sh && less /tmp/setup-ec2.sh; unset GITHUB_TOKEN
+GITHUB_TOKEN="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" && curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh -o /tmp/setup-ec2.sh && less /tmp/setup-ec2.sh; unset GITHUB_TOKEN
+
 ```
 
 Review the script before running it.
