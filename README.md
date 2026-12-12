@@ -21,6 +21,19 @@
 
 # 🐳 Phase 3: Server Setup & Automation (Inside Termius)
 
+### One-command setup (recommended)
+From a fresh Ubuntu EC2 server, run this as the `ubuntu` user. It installs the required packages, creates the 2 GB swap, clones or updates the repository, configures R2, installs the hourly backup cron job, and starts Docker Compose:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ultar12/Database-/main/setup-ec2.sh | bash
+```
+
+After it finishes, verify the hourly job with:
+
+```bash
+crontab -l
+```
+
 ### 1. Install Software & Clone Repository
 This installs Docker, Docker Compose, and Rclone, then pulls your database files straight from GitHub.
 
