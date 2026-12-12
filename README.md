@@ -26,7 +26,7 @@ This installs Docker, Docker Compose, and Rclone, then pulls your database files
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose-v2 rclone
+sudo apt install -y docker.io docker-compose-v2 rclone cron
 sudo systemctl enable --now docker
 sudo usermod -aG docker "$USER"
 
@@ -70,10 +70,11 @@ unset ACCESS_KEY SECRET_KEY
 ```
 
 ### 4. Automate Hourly Backups
-This adds the script to the background scheduler so it runs every hour automatically.
+Run the setup script to add the backup job to cron. It runs automatically at minute 0 of every hour. Do not add a second manual crontab entry.
 
 ```bash
-(crontab -l 2>/dev/null; echo "0 * * * * /bin/bash /home/ubuntu/ultar-db/backup.sh > /dev/null 2>&1") | crontab -
+bash setup.sh
+crontab -l
 ```
 
 ### 5. Start Empty Server
